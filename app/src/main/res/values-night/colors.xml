@@ -1,0 +1,10 @@
+<resources>
+    <color name="panel">#141713</color>
+    <color name="field">#252A22</color>
+    <color name="menu">#232821</color>
+    <color name="ink">#E9EDE4</color>
+    <color name="ink_soft">#A3AC9B</color>
+    <color name="accent">#A5D27F</color>
+    <color name="press">#29A5D27F</color>
+    <bool name="light_panels">false</bool>
+</resources>

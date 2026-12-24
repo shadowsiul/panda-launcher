@@ -1,0 +1,26 @@
+<resources>
+    <color name="panel">#F3F5EF</color>
+    <color name="field">#E3E8DB</color>
+    <color name="menu">#FFFFFF</color>
+    <color name="ink">#1A1D18</color>
+    <color name="ink_soft">#5B6354</color>
+    <color name="accent">#3F6E2A</color>
+    <color name="press">#1F3F6E2A</color>
+    <color name="handle">#B7E08F</color>
+    <color name="remove_idle">#99000000</color>
+    <color name="remove_active">#E6B3261E</color>
+
+    <!-- Storage widget. Not in values-night on purpose: each widget keeps the look it was given. -->
+    <color name="widget_light_background">#99E8F2EC</color>
+    <color name="widget_light_text">#143528</color>
+    <color name="widget_light_text_secondary">#3F5A4B</color>
+    <color name="widget_light_progress">#1B6B4A</color>
+    <color name="widget_light_progress_track">#C7D9CF</color>
+    <color name="widget_dark_background">#991A211C</color>
+    <color name="widget_dark_text">#E2E8E3</color>
+    <color name="widget_dark_text_secondary">#A8B5AD</color>
+    <color name="widget_dark_progress">#6FCB9A</color>
+    <color name="widget_dark_progress_track">#2C3831</color>
+
+    <bool name="light_panels">true</bool>
+</resources>
