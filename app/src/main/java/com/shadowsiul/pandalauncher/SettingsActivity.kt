@@ -48,6 +48,20 @@ class PandaPrefs(private val context: Context) {
         get() = DrawerConfig.decode(prefs.getString("drawer", null))
         set(value) = prefs.edit().putString("drawer", value.encode()).apply()
 
+    /** Look for a new version once a day. */
+    var autoUpdateCheck: Boolean
+        get() = prefs.getBoolean("auto_update_check", true)
+        set(value) = prefs.edit().putBoolean("auto_update_check", value).apply()
+
+    var lastUpdateCheck: Long
+        get() = prefs.getLong("last_update_check", 0)
+        set(value) = prefs.edit().putLong("last_update_check", value).apply()
+
+    /** The newest version the user has already been told about. */
+    var offeredUpdate: Int
+        get() = prefs.getInt("offered_update", 0)
+        set(value) = prefs.edit().putInt("offered_update", value).apply()
+
     fun grid(): Pair<Int, Int> {
         if (prefs.contains(COLS)) return prefs.getInt(COLS, 5) to prefs.getInt(ROWS, 6)
         // Never set here: use the size the home screen already has, or the default for this device.
@@ -72,6 +86,7 @@ class PandaPrefs(private val context: Context) {
 class SettingsActivity : ThemedActivity() {
     private lateinit var prefs: PandaPrefs
     private lateinit var homeStatus: TextView
+    private lateinit var updater: Updater
     private var apps: Apps? = null
 
     /** Bring one part of the screen up to date with the saved settings. */
@@ -80,6 +95,7 @@ class SettingsActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = PandaPrefs(this)
+        updater = Updater(this)
         val match = ViewGroup.LayoutParams.MATCH_PARENT
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
 
@@ -122,6 +138,14 @@ class SettingsActivity : ThemedActivity() {
             addView(text(R.string.grid_hint, 14f, R.color.ink_soft).apply {
                 setPadding(dp(16), dp(8), dp(16), 0)
                 refreshers += { text = getString(if (prefs.locked) R.string.grid_locked else R.string.grid_hint) }
+            })
+
+            addView(heading(R.string.updates))
+            val version = text(R.string.version, 14f, R.color.ink_soft)
+            version.text = getString(R.string.version, Updater.installedName(this@SettingsActivity))
+            addView(row(R.string.update_check, version) { updater.checkNow() })
+            addView(toggle(R.string.update_auto, { prefs.autoUpdateCheck }, { getString(R.string.update_auto_hint) }) {
+                prefs.autoUpdateCheck = !prefs.autoUpdateCheck
             })
         }
         setContentView(ScrollView(this).apply {

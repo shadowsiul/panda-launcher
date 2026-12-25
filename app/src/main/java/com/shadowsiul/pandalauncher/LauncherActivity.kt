@@ -39,6 +39,7 @@ import kotlin.math.roundToInt
 class LauncherActivity : ThemedActivity() {
     private lateinit var apps: Apps
     private lateinit var prefs: PandaPrefs
+    private lateinit var updater: Updater
     private lateinit var store: LayoutStore
     private lateinit var layout: HomeLayout
     private lateinit var widgetHost: WidgetHost
@@ -76,6 +77,7 @@ class LauncherActivity : ThemedActivity() {
         iconPx = ((if (tablet) 62 else 54) * resources.displayMetrics.density).roundToInt()
         apps = Apps(applicationContext, iconPx)
         prefs = PandaPrefs(this)
+        updater = Updater(this)
         store = LayoutStore(PandaPrefs.homeFile(this))
         val saved = store.load()
         firstRun = saved == null
@@ -105,6 +107,7 @@ class LauncherActivity : ThemedActivity() {
         // Fresh storage numbers every time the home screen comes back.
         thread { StorageWidgetProvider.refreshAll(applicationContext) }
         refreshDrawer() // Tabs or hidden apps may have changed in settings.
+        updater.checkQuietly()
         try {
             widgetHost.startListening()
         } catch (e: RuntimeException) {

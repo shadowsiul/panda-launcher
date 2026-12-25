@@ -14,6 +14,7 @@ Android's own views and no third-party libraries.
 - **Settings** (hold an empty spot, or the button beside the drawer's search) has the default home app, light or dark theme, layout lock,
   double-tap, tabs, hidden apps and grid size.
 - **Storage widget** is built in: find it under Panda Launcher in the widget list. Tap it to switch light or dark.
+- **Updates**: Panda looks for a new version once a day. You can also check from Settings, Check for updates.
 - **Home** returns to the first page.
 
 ## Building
@@ -21,10 +22,27 @@ Android's own views and no third-party libraries.
 Open the folder in Android Studio and press Run, or run `gradlew.bat assembleDebug`.
 The APK ends up in `app/build/outputs/apk/debug/`.
 
-Pushing to GitHub also builds it: see the Actions tab, then the `panda-launcher` artifact.
+Pushing to GitHub also builds it: see the Actions tab.
 
-`app/debug.keystore` is a throwaway key kept in the repo so that builds from any computer install over
-each other. Make a private key before publishing to an app store.
+`app/debug.keystore` is a throwaway key for test builds only. Anyone can read it, so published versions are
+signed with a private key instead. Android won't install one over the other.
+
+## Publishing an update
+
+1. Change `appVersion` at the top of `app/build.gradle.kts`, for example from 1.7 to 1.8.
+2. Commit and push to `main`. The commit message is what people see as the release notes.
+
+GitHub then builds, signs and publishes the release, and the app finds it. Pushes that don't change the
+version are only built, not published.
+
+First-time setup:
+
+1. Run `tools/make-signing-key.bat`. It makes the private key in `panda-launcher-key` in your user folder.
+2. Add the repository secrets `SIGNING_KEY` and `SIGNING_PASSWORD` from the two text files there
+   (Settings, Secrets and variables, Actions).
+3. Make the repository public, or the app can't see its releases.
+
+Keep a backup of the `panda-launcher-key` folder. Without the key, you can't update installed copies.
 
 ## Code
 
@@ -42,4 +60,5 @@ each other. Make a private key before publishing to an app store.
 | `Panels.kt` | App drawer and search |
 | `DrawerConfig.kt` | Drawer tabs and hidden apps. Pure logic, unit tested |
 | `StorageInfo.kt`, `StorageWidgetProvider.kt`, `StorageLook.kt` | The built-in storage widget |
+| `Updates.kt` | Finds, downloads and installs new versions |
 | `Widgets.kt` | Widget hosting, picker and resizing |

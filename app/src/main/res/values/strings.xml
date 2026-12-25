@@ -75,4 +75,22 @@
     <string name="look_add">Add widget</string>
     <string name="theme">Theme</string>
     <string name="theme_system">Same as phone</string>
+    <string name="updates">Updates</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_auto">Check automatically</string>
+    <string name="update_auto_hint">Looks on GitHub once a day and tells you about new versions</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_no_notes">Your home screen and settings stay as they are.</string>
+    <string name="update">Update</string>
+    <string name="later">Later</string>
+    <string name="update_none">You have the latest version</string>
+    <string name="update_not_published">No published version found</string>
+    <string name="update_check_failed">Couldn’t check for updates. Check your connection.</string>
+    <string name="update_downloading">Downloading update</string>
+    <string name="update_download_failed">Couldn’t download the update. Try again.</string>
+    <string name="update_install_failed">Android couldn’t install the update</string>
+    <string name="update_wrong_key">This update can’t be installed over your version. It may be signed with a different key.</string>
+    <string name="update_no_space">Not enough free storage for the update</string>
 </resources>

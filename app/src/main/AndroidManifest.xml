@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- For updating itself from GitHub. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Lets the launcher see apps with an icon and apps with widgets, without asking for every package. -->
     <queries>
@@ -51,6 +54,10 @@
             android:label="@string/settings_title"
             android:launchMode="singleTask"
             android:theme="@style/Theme.Panda.Settings" />
+
+        <receiver
+            android:name="com.shadowsiul.pandalauncher.UpdateReceiver"
+            android:exported="false" />
 
         <receiver
             android:name="com.shadowsiul.pandalauncher.StorageWidgetProvider"
