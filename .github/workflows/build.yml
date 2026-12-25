@@ -6,6 +6,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # To publish releases
+    env:
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -13,15 +17,36 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug
+      - name: Get the signing key
+        if: env.SIGNING_KEY != ''
+        run: |
+          printf '%s' "$SIGNING_KEY" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/panda.p12"
+          echo "SIGNING_KEY_FILE=$RUNNER_TEMP/panda.p12" >> "$GITHUB_ENV"
+      - name: Test and build
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleRelease
       - name: Name APK after the app
         run: |
-          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          VERSION=$(grep -oP 'appVersion\s*=\s*"\K[^"]+' app/build.gradle.kts)
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/panda-launcher-v${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "out/panda-launcher-v${VERSION}.apk"
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7
         with:
           # Single file, not zipped: downloads straight as the .apk
           path: out/panda-launcher-v${{ env.APP_VERSION }}.apk
           archive: false
+      - name: Publish new version
+        # Only with the private key, so a release can never be signed with the public debug key.
+        if: env.SIGNING_KEY != '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$APP_VERSION" > /dev/null 2>&1; then
+            echo "Version $APP_VERSION is already published. Change appVersion to publish a new one."
+            exit 0
+          fi
+          bash tools/describe-release.sh "$APP_VERSION" out
+          gh release create "v$APP_VERSION" out/*.apk out/update.json \
+            --target "$GITHUB_SHA" --title "Panda Launcher $APP_VERSION" --notes-file out/notes.txt
