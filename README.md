@@ -3,6 +3,11 @@
 A home screen launcher for Android phones and tablets (Android 8.0 and up). Written in Kotlin with
 Android's own views and no third-party libraries.
 
+## Tested on
+
+- OnePlus 8T
+- Samsung Galaxy S20+
+
 ## Using it
 
 - **Swipe up** for all apps and search. Swipe down to close, or sideways to change tab.
