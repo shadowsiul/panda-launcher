@@ -7,14 +7,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
       - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Name APK after the app
+        run: |
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk "out/panda-launcher-v${VERSION}.apk"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
         with:
-          name: panda-launcher
-          path: app/build/outputs/apk/debug/app-debug.apk
+          # Single file, not zipped: downloads straight as the .apk
+          path: out/panda-launcher-v${{ env.APP_VERSION }}.apk
+          archive: false
