@@ -16,7 +16,7 @@ Android's own views and no third-party libraries.
 - **Hold an empty spot** for widgets, wallpaper, settings and locking the layout.
 - **Double-tap an empty spot** to turn the screen off (Android 9 and up; switch it on in Panda Settings).
 - **Hold a widget** and choose Resize, then drag the handles.
-- **Settings** (hold an empty spot, or the button beside the drawer's search) has the default home app, light or dark theme, layout lock,
+- **Settings** (hold an empty spot, or the button beside the drawer's search) has the default home app, light or dark theme, wallpaper scrolling, layout lock,
   double-tap, tabs, hidden apps and grid size.
 - **Storage widget** is built in: find it under Panda Launcher in the widget list. Tap it to switch light or dark.
 - **Updates**: Panda looks for a new version once a day. You can also check from Settings, Check for updates.

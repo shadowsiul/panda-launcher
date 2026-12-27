@@ -4,7 +4,7 @@ plugins {
 }
 
 // The only number to change for a new version. Pushing it to GitHub publishes the update.
-val appVersion = "1.7"
+val appVersion = "1.8"
 
 // The private signing key, which only GitHub has. Without it, builds use the shared debug key.
 val signingKey: String? = System.getenv("SIGNING_KEY_FILE")

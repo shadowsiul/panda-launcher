@@ -35,6 +35,11 @@ class PandaPrefs(private val context: Context) {
         get() = prefs.getBoolean("double_tap_off", false)
         set(value) = prefs.edit().putBoolean("double_tap_off", value).apply()
 
+    /** The wallpaper slides as you change page. Otherwise it stays centred. */
+    var scrollWallpaper: Boolean
+        get() = prefs.getBoolean("scroll_wallpaper", false)
+        set(value) = prefs.edit().putBoolean("scroll_wallpaper", value).apply()
+
     var theme: AppTheme
         get() = prefs.getString("theme", null).let { saved -> AppTheme.values().firstOrNull { it.name == saved } }
             ?: AppTheme.SYSTEM
@@ -108,6 +113,9 @@ class SettingsActivity : ThemedActivity() {
             addView(row(R.string.set_default, homeStatus) { chooseHomeApp() })
 
             addView(row(R.string.theme, text(prefs.theme.label, 14f, R.color.ink_soft)) { chooseTheme() })
+            addView(toggle(R.string.scroll_wallpaper, { prefs.scrollWallpaper }, { getString(R.string.scroll_wallpaper_hint) }) {
+                prefs.scrollWallpaper = !prefs.scrollWallpaper
+            })
             addView(toggle(R.string.lock_layout, { prefs.locked }, { getString(R.string.lock_hint) }) {
                 prefs.locked = !prefs.locked
             })

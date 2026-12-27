@@ -93,4 +93,6 @@
     <string name="update_install_failed">Android couldn’t install the update</string>
     <string name="update_wrong_key">This update can’t be installed over your version. It may be signed with a different key.</string>
     <string name="update_no_space">Not enough free storage for the update</string>
+    <string name="scroll_wallpaper">Scroll wallpaper</string>
+    <string name="scroll_wallpaper_hint">Slides as you change page. When off, it stays centered.</string>
 </resources>

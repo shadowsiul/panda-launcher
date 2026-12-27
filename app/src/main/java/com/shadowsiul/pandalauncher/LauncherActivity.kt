@@ -63,6 +63,7 @@ class LauncherActivity : ThemedActivity() {
     private var pendingWidget = NO_WIDGET
     private var iconPx = 0
     private var myUser = 0L
+    private var pagePosition = 0f
 
     private val panels get() = listOf(drawer, picker)
 
@@ -107,6 +108,7 @@ class LauncherActivity : ThemedActivity() {
         // Fresh storage numbers every time the home screen comes back.
         thread { StorageWidgetProvider.refreshAll(applicationContext) }
         refreshDrawer() // Tabs or hidden apps may have changed in settings.
+        placeWallpaper() // So may this.
         updater.checkQuietly()
         try {
             widgetHost.startListening()
@@ -216,13 +218,10 @@ class LauncherActivity : ThemedActivity() {
                 toast(R.string.screen_off_not_allowed)
             }
         }
-        val wallpaper = WallpaperManager.getInstance(this)
         workspace.onScrolled = { position ->
             dots.set(workspace.childCount, position)
-            root.windowToken?.let {
-                val last = workspace.childCount - 1
-                wallpaper.setWallpaperOffsets(it, if (last > 0) (position / last).coerceIn(0f, 1f) else 0.5f, 0.5f)
-            }
+            pagePosition = position
+            placeWallpaper()
         }
         panels.forEach { panel ->
             panel.onProgress = { p ->
@@ -250,6 +249,19 @@ class LauncherActivity : ThemedActivity() {
         window.navigationBarColor = Color.TRANSPARENT
         setContentView(root)
         setDarkBarIcons(false)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        placeWallpaper() // The first pages are set up before there is a window to place it behind.
+    }
+
+    /** Android draws the wallpaper. This picks the part to show when the picture is wider than the screen. */
+    private fun placeWallpaper() {
+        val token = window.decorView.windowToken ?: return
+        val last = workspace.childCount - 1
+        val x = if (prefs.scrollWallpaper && last > 0) (pagePosition / last).coerceIn(0f, 1f) else 0.5f
+        WallpaperManager.getInstance(this).setWallpaperOffsets(token, x, 0.5f)
     }
 
     @Suppress("DEPRECATION")
