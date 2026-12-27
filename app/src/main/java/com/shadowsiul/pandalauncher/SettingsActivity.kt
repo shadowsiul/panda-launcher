@@ -19,6 +19,7 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import com.shadowsiul.pandalauncher.tv.TvMode
 import java.io.File
 
 /** Settings shared between the settings screen and the home screen. */
@@ -113,6 +114,10 @@ class SettingsActivity : ThemedActivity() {
             addView(row(R.string.set_default, homeStatus) { chooseHomeApp() })
 
             addView(row(R.string.theme, text(prefs.theme.label, 14f, R.color.ink_soft)) { chooseTheme() })
+            val tvLayout = text(R.string.tv_layout_hint, 14f, R.color.ink_soft)
+            refreshers += { tvLayout.text = getString(TvMode.setting(this@SettingsActivity).label) + ". " + getString(R.string.tv_layout_hint) }
+            // The home screen changes over when it next comes into view.
+            addView(row(R.string.tv_layout, tvLayout) { TvMode.choose(this@SettingsActivity, 0) { refresh() } })
             addView(toggle(R.string.scroll_wallpaper, { prefs.scrollWallpaper }, { getString(R.string.scroll_wallpaper_hint) }) {
                 prefs.scrollWallpaper = !prefs.scrollWallpaper
             })

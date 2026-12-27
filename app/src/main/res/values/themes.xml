@@ -16,4 +16,9 @@
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:windowMinWidthMinor">85%</item>
     </style>
+    <!-- The TV layout is always dark, so this isn't in values-night. -->
+    <style name="Theme.Panda.Tv" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#9CCB7E</item>
+    </style>
 </resources>

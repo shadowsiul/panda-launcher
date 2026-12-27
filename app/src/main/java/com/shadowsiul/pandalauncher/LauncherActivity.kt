@@ -23,6 +23,7 @@ import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -33,11 +34,16 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
+import com.shadowsiul.pandalauncher.tv.TvHome
+import com.shadowsiul.pandalauncher.tv.TvMode
 import kotlin.concurrent.thread
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 class LauncherActivity : ThemedActivity() {
+    /** Set when this is a TV or projector. Then nothing below is used. */
+    private var tv: TvHome? = null
+
     private lateinit var apps: Apps
     private lateinit var prefs: PandaPrefs
     private lateinit var updater: Updater
@@ -73,8 +79,13 @@ class LauncherActivity : ThemedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (TvMode.isOn(this)) {
+            tv = TvHome(this).also { it.create() }
+            return
+        }
         val tablet = resources.configuration.smallestScreenWidthDp >= 600
-        if (!tablet) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        requestedOrientation =
+            if (tablet) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         pendingWidget = savedInstanceState?.getInt(STATE_WIDGET, NO_WIDGET) ?: NO_WIDGET
 
         iconPx = ((if (tablet) 62 else 54) * resources.displayMetrics.density).roundToInt()
@@ -105,6 +116,8 @@ class LauncherActivity : ThemedActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (TvMode.isOn(this) != (tv != null)) return recreate() // Changed in settings.
+        tv?.let { return it.start() }
         if (prefs.locked) closeResize()
         applyGridSetting()
         // Fresh storage numbers every time the home screen comes back.
@@ -133,6 +146,7 @@ class LauncherActivity : ThemedActivity() {
 
     override fun onStop() {
         super.onStop()
+        tv?.let { return it.stop() }
         try {
             widgetHost.stopListening()
         } catch (e: RuntimeException) {
@@ -141,6 +155,10 @@ class LauncherActivity : ThemedActivity() {
     }
 
     override fun onDestroy() {
+        tv?.let {
+            it.destroy()
+            return super.onDestroy()
+        }
         popup?.dismiss()
         apps.stop()
         picker.shutdown()
@@ -156,21 +174,30 @@ class LauncherActivity : ThemedActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (!intent.hasCategory(Intent.CATEGORY_HOME)) return
+        tv?.let { return it.homePressed() }
         val wasBusy = closeOverlays()
         if (!wasBusy) workspace.goTo(0, true)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        tv?.let { return it.backPressed() }
         closeOverlays() // Home is the bottom of the stack, so Back never leaves it.
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (tv != null) return
         popup?.dismiss()
         closeResize()
         drawer.setColumns(drawerColumns(newConfig))
         showOwnWallpaper()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val home = tv
+        if (if (home != null) home.key(event) else currentFocus !is EditText && TvMode.offer(this, event, ::recreate)) return true
+        return super.dispatchKeyEvent(event)
     }
 
     private fun drawerColumns(config: Configuration) = (config.screenWidthDp / 88).coerceIn(4, 10)
@@ -257,6 +284,7 @@ class LauncherActivity : ThemedActivity() {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        if (tv != null) return
         placeWallpaper() // The first pages are set up before there is a window to place it behind.
     }
 

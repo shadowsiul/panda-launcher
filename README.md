@@ -1,6 +1,6 @@
 # Panda Launcher
 
-A home screen launcher for Android phones and tablets (Android 8.0 and up). Written in Kotlin with
+A home screen launcher for Android phones, tablets, TVs and projectors (Android 8.0 and up). Written in Kotlin with
 Android's own views and no third-party libraries.
 
 ## Tested on
@@ -23,6 +23,24 @@ Android's own views and no third-party libraries.
   each direction separately. More wallpapers opens the ones on your device.
 - **Updates**: Panda looks for a new version once a day. You can also check from Settings, Check for updates.
 - **Home** returns to the first page.
+
+## On a TV or projector
+
+Panda switches to a TV layout by itself: a clock, your favorites and all your apps as big tiles, used with a remote.
+If it doesn't, press an arrow button and it offers to. You can also set it in Settings (or Options), TV layout.
+
+- **OK** opens an app. **Hold OK** (or press Menu) for favorites, move, hide, app info and uninstall.
+- **Move** a favorite with the arrows, then press OK.
+- **Options** has the background, tiles per row, hidden apps, other home screens and updates.
+- **Other home screens** opens the one your device came with. On a projector, that can be the only way to its HDMI
+  input, keystone or focus settings, so don't disable it before you've checked.
+
+If the Home button keeps opening the old launcher after choosing Options, Make this my home screen, turn on USB or
+network debugging and run this from a computer:
+
+```
+adb shell cmd package set-home-activity com.shadowsiul.pandalauncher/.LauncherActivity
+```
 
 ## Building
 
@@ -69,5 +87,10 @@ Keep a backup of the `panda-launcher-key` folder. Without the key, you can't upd
 | `StorageInfo.kt`, `StorageWidgetProvider.kt`, `StorageLook.kt` | The built-in storage widget |
 | `WallpaperActivity.kt` | Choosing a photo and setting it as the wallpaper |
 | `Framing.kt` | Which part of the photo to show. Pure logic, unit tested |
+| `tv/TvMode.kt` | Decides whether to use the TV layout |
+| `tv/TvHome.kt` | The TV home screen, its menus and remote control |
+| `tv/TvArrangement.kt` | Favorites, order and hidden apps on a TV. Pure logic, unit tested |
+| `tv/TvApps.kt`, `tv/TvViews.kt` | Finding apps, and drawing their tiles |
+| `tv/BackgroundActivity.kt`, `tv/Backgrounds.kt` | The TV background |
 | `Updates.kt` | Finds, downloads and installs new versions |
 | `Widgets.kt` | Widget hosting, picker and resizing |
