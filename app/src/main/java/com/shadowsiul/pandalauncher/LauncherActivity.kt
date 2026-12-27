@@ -256,11 +256,14 @@ class LauncherActivity : ThemedActivity() {
         placeWallpaper() // The first pages are set up before there is a window to place it behind.
     }
 
-    /** Android draws the wallpaper. This picks the part to show when the picture is wider than the screen. */
+    /**
+     * Android draws the wallpaper. This picks the part to show when the picture is wider than the screen.
+     * 0 is what the preview showed: Android's wallpaper picker keeps the extra width for sliding on the right.
+     */
     private fun placeWallpaper() {
         val token = window.decorView.windowToken ?: return
         val last = workspace.childCount - 1
-        val x = if (prefs.scrollWallpaper && last > 0) (pagePosition / last).coerceIn(0f, 1f) else 0.5f
+        val x = if (prefs.scrollWallpaper && last > 0) (pagePosition / last).coerceIn(0f, 1f) else 0f
         WallpaperManager.getInstance(this).setWallpaperOffsets(token, x, 0.5f)
     }
 

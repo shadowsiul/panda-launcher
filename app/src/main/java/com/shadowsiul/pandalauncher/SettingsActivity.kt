@@ -35,7 +35,7 @@ class PandaPrefs(private val context: Context) {
         get() = prefs.getBoolean("double_tap_off", false)
         set(value) = prefs.edit().putBoolean("double_tap_off", value).apply()
 
-    /** The wallpaper slides as you change page. Otherwise it stays centred. */
+    /** The wallpaper slides as you change page. Otherwise it stays as it was in the preview. */
     var scrollWallpaper: Boolean
         get() = prefs.getBoolean("scroll_wallpaper", false)
         set(value) = prefs.edit().putBoolean("scroll_wallpaper", value).apply()
