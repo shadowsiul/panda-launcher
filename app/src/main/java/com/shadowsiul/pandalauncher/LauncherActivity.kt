@@ -12,6 +12,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -64,6 +65,7 @@ class LauncherActivity : ThemedActivity() {
     private var iconPx = 0
     private var myUser = 0L
     private var pagePosition = 0f
+    private var shownWallpaper: String? = null
 
     private val panels get() = listOf(drawer, picker)
 
@@ -109,6 +111,7 @@ class LauncherActivity : ThemedActivity() {
         thread { StorageWidgetProvider.refreshAll(applicationContext) }
         refreshDrawer() // Tabs or hidden apps may have changed in settings.
         placeWallpaper() // So may this.
+        showOwnWallpaper()
         updater.checkQuietly()
         try {
             widgetHost.startListening()
@@ -167,6 +170,7 @@ class LauncherActivity : ThemedActivity() {
         popup?.dismiss()
         closeResize()
         drawer.setColumns(drawerColumns(newConfig))
+        showOwnWallpaper()
     }
 
     private fun drawerColumns(config: Configuration) = (config.screenWidthDp / 88).coerceIn(4, 10)
@@ -266,6 +270,24 @@ class LauncherActivity : ThemedActivity() {
         val x = if (prefs.scrollWallpaper && last > 0) (pagePosition / last).coerceIn(0f, 1f) else 0f
         WallpaperManager.getInstance(this).setWallpaperOffsets(token, x, 0.5f)
     }
+
+    /** On tablets, draws a wallpaper set from Panda over Android's copy, which only fits one screen direction. */
+    private fun showOwnWallpaper() {
+        val landscape = isLandscape()
+        val shown = shownWallpaper
+        thread {
+            val wanted = OwnWallpaper.current(applicationContext, landscape)
+            if (wanted == shown) return@thread
+            val picture = if (wanted != null) OwnWallpaper.load(applicationContext, landscape) else null
+            runOnUiThread {
+                if (isDestroyed || landscape != isLandscape()) return@runOnUiThread
+                shownWallpaper = wanted
+                root.background = picture?.let { BitmapDrawable(resources, it) }
+            }
+        }
+    }
+
+    private fun isLandscape() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     @Suppress("DEPRECATION")
     private fun setDarkBarIcons(dark: Boolean) {
@@ -554,13 +576,22 @@ class LauncherActivity : ThemedActivity() {
         val menu = ArrayList<Pair<Int, () -> Unit>>()
         if (!prefs.locked) menu += R.string.widgets to { picker.settle(true) }
         menu += listOf(
-            R.string.wallpaper to { start(Intent(Intent.ACTION_SET_WALLPAPER)) },
+            R.string.wallpaper to ::showWallpaperMenu,
             R.string.settings to ::openSettings,
         )
         menu += if (prefs.locked) R.string.unlock_layout to { setLocked(false) }
         else R.string.lock_layout to { setLocked(true) }
         showMenu(root.touchX, root.touchY, menu)
     }
+
+    private fun showWallpaperMenu() = showMenu(
+        root.touchX, root.touchY, listOf(
+            R.string.wallpaper_photo to {
+                start(Intent(this, WallpaperActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            },
+            R.string.wallpaper_more to { start(Intent(Intent.ACTION_SET_WALLPAPER)) },
+        )
+    )
 
     private fun showMenu(x: Float, y: Float, entries: List<Pair<Int, () -> Unit>>) {
         popup?.dismiss()

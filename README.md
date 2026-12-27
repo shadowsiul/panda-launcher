@@ -19,6 +19,8 @@ Android's own views and no third-party libraries.
 - **Settings** (hold an empty spot, or the button beside the drawer's search) has the default home app, light or dark theme, wallpaper scrolling, layout lock,
   double-tap, tabs, hidden apps and grid size.
 - **Storage widget** is built in: find it under Panda Launcher in the widget list. Tap it to switch light or dark.
+- **Wallpaper** (hold an empty spot): choose a photo, then drag and zoom it to fit. On a tablet, turn it to adjust
+  each direction separately. More wallpapers opens the ones on your device.
 - **Updates**: Panda looks for a new version once a day. You can also check from Settings, Check for updates.
 - **Home** returns to the first page.
 
@@ -65,5 +67,7 @@ Keep a backup of the `panda-launcher-key` folder. Without the key, you can't upd
 | `Panels.kt` | App drawer and search |
 | `DrawerConfig.kt` | Drawer tabs and hidden apps. Pure logic, unit tested |
 | `StorageInfo.kt`, `StorageWidgetProvider.kt`, `StorageLook.kt` | The built-in storage widget |
+| `WallpaperActivity.kt` | Choosing a photo and setting it as the wallpaper |
+| `Framing.kt` | Which part of the photo to show. Pure logic, unit tested |
 | `Updates.kt` | Finds, downloads and installs new versions |
 | `Widgets.kt` | Widget hosting, picker and resizing |

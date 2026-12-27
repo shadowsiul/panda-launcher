@@ -94,5 +94,18 @@
     <string name="update_wrong_key">This update can’t be installed over your version. It may be signed with a different key.</string>
     <string name="update_no_space">Not enough free storage for the update</string>
     <string name="scroll_wallpaper">Scroll wallpaper</string>
-    <string name="scroll_wallpaper_hint">Slides as you change page. When off, it stays as the preview showed it.</string>
+    <string name="scroll_wallpaper_hint">Slides as you change page. Photos you choose in Panda always stay still.</string>
+    <string name="wallpaper_photo">Choose a photo</string>
+    <string name="wallpaper_more">More wallpapers</string>
+    <string name="wallpaper_adjust">Drag to move, pinch to zoom</string>
+    <string name="wallpaper_adjust_tablet">Drag to move, pinch to zoom. Turn your tablet to adjust it the other way too.</string>
+    <string name="wallpaper_other_photo">Other photo</string>
+    <string name="wallpaper_set">Set wallpaper</string>
+    <string name="wallpaper_setting">Setting wallpaper…</string>
+    <string name="wallpaper_home">Home screen</string>
+    <string name="wallpaper_lock">Lock screen</string>
+    <string name="wallpaper_both">Home and lock screen</string>
+    <string name="wallpaper_done">Wallpaper set</string>
+    <string name="wallpaper_failed">Couldn’t set the wallpaper</string>
+    <string name="wallpaper_open_failed">Couldn’t open that photo. Try another one.</string>
 </resources>
