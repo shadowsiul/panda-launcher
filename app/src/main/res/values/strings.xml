@@ -156,7 +156,7 @@
     <string name="tv_home_button">Take over the Home button</string>
     <string name="tv_home_button_off">Take over the Home button: Off</string>
     <string name="tv_home_button_on">Take over the Home button: On</string>
-    <string name="tv_home_button_explain">Some projectors always open their own home screen. Panda can come back to the front whenever that happens.\n\nIn accessibility settings, find “Panda Home button” and turn it on. Panda is told which screen opens, but can’t see what’s on it.\n\nIf Android says it’s restricted, open App info here, choose “Allow restricted settings” (it may be under ⋮), then try again.</string>
+    <string name="tv_home_button_explain">Some projectors always open their own home screen. Panda can come back to the front whenever that happens.\n\nIn Accessibility, find “Panda Home button” and turn it on. If the page doesn’t open by itself, it’s in Android’s settings under System or Device Preferences. Panda is told which screen opens, but can’t see what’s on it.\n\nIf Android says it’s restricted, open App info here, choose “Allow restricted settings” (it may be under ⋮), then try again.</string>
     <string name="tv_home_button_stop">It’s on. To stop it, turn off “Panda Home button” in accessibility settings.</string>
     <string name="tv_home_button_service">Panda Home button</string>
     <string name="tv_home_button_description">Brings Panda Launcher to the front when this device opens its own home screen. It’s told which screen opens, but can’t see what’s on it.</string>
@@ -164,7 +164,6 @@
     <string name="tv_home_ask">Ask which home screen to use</string>
     <string name="tv_settings_pages">More device settings</string>
     <string name="tv_page_apps">Apps</string>
-    <string name="tv_page_default_apps">Default apps</string>
     <string name="tv_page_accessibility">Accessibility</string>
     <string name="tv_page_about">About device</string>
     <string name="tv_page_developer">Developer options</string>
@@ -172,4 +171,7 @@
     <string name="tv_page_bluetooth">Bluetooth</string>
     <string name="tv_page_display">Display</string>
     <string name="tv_page_storage">Storage</string>
+    <string name="tv_page_main">Android settings</string>
+    <string name="tv_page_all">All pages</string>
+    <string name="tv_page_look_for">Look for “%1$s” here. It may be under System or Device Preferences.</string>
 </resources>

@@ -17,6 +17,10 @@
 
     <!-- Lets the launcher see apps with an icon and apps with widgets, without asking for every package. -->
     <queries>
+        <!-- To find settings pages on TVs, where the usual shortcuts often lead nowhere. -->
+        <package android:name="com.android.tv.settings" />
+        <package android:name="com.google.android.tv.settings" />
+        <package android:name="com.android.settings" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

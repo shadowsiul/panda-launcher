@@ -77,4 +77,12 @@ class TvArrangementTest {
         assertEquals(false, gate.opened("netflix", ".Main", homes))
         assertTrue(gate.opened("maker", ".Home", homes))
     }
+
+    @Test fun findsRealSettingsPages() {
+        val tv = "com.android.tv.settings/com.android.tv.settings"
+        val pages = listOf("$tv.a.AccessibilityShortcutActivity", "$tv.system.AccessibilityActivity", "$tv.MainSettings", "$tv.StubAccessibility")
+        assertEquals(listOf("$tv.system.AccessibilityActivity", "$tv.a.AccessibilityShortcutActivity"), PageNames.matching(pages, "accessibility"))
+        assertTrue(PageNames.isPlaceholder("com.android.tv.frameworkpackagestubs/.Stubs\$SettingsStub"))
+        assertEquals("Accessibility Shortcut", PageNames.title(pages[0]))
+    }
 }

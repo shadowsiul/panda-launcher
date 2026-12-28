@@ -148,7 +148,7 @@ class TvHome(private val activity: Activity) {
             setGravity(Gravity.CENTER_VERTICAL)
             addView(clock, LinearLayout.LayoutParams(0, wrap, 1f))
             addView(optionsButton)
-            addView(pill(R.string.tv_device_settings) { open(Intent(Settings.ACTION_SETTINGS)) },
+            addView(pill(R.string.tv_device_settings) { if (!SettingsPages.openMain(activity)) toast(R.string.not_supported) },
                 LinearLayout.LayoutParams(wrap, wrap).apply { leftMargin = scroll.dp(10) })
         }
         favoritesTitle = heading(R.string.tv_favorites)
@@ -434,7 +434,7 @@ class TvHome(private val activity: Activity) {
             activity.getString(
                 if (HomeButtonService.isAllowed(activity)) R.string.tv_home_button_on else R.string.tv_home_button_off
             ) to ::takeHomeButton,
-            activity.getString(R.string.tv_home_setting) to { open(Intent(Settings.ACTION_HOME_SETTINGS)) },
+            activity.getString(R.string.tv_home_setting) to { openPage(Intent(Settings.ACTION_HOME_SETTINGS), "Home") },
             activity.getString(R.string.tv_home_ask) to { open(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)) },
         )
     )
@@ -443,9 +443,9 @@ class TvHome(private val activity: Activity) {
         val on = HomeButtonService.isAllowed(activity)
         AlertDialog.Builder(activity, DIALOG).setTitle(R.string.tv_home_button)
             .setMessage(if (on) R.string.tv_home_button_stop else R.string.tv_home_button_explain)
-            .setPositiveButton(R.string.open_accessibility) { _, _ -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            .setPositiveButton(R.string.open_accessibility) { _, _ -> openPage(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), "Accessibility") }
             .setNeutralButton(R.string.app_info) { _, _ ->
-                open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)))
+                openPage(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)), "Apps")
             }
             .setNegativeButton(R.string.cancel, null).show()
     }
@@ -465,17 +465,36 @@ class TvHome(private val activity: Activity) {
     /** Makers often hide Android's settings behind their own menu. The separate pages may still open. */
     private fun showSettingsPages() = choose(
         activity.getString(R.string.tv_settings_pages), listOf(
-            R.string.tv_page_apps to Settings.ACTION_APPLICATION_SETTINGS,
-            R.string.tv_page_default_apps to "android.settings.MANAGE_DEFAULT_APPS_SETTINGS", // Added in Android 7
-            R.string.tv_page_accessibility to Settings.ACTION_ACCESSIBILITY_SETTINGS,
-            R.string.tv_page_about to Settings.ACTION_DEVICE_INFO_SETTINGS,
-            R.string.tv_page_developer to Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,
-            R.string.tv_page_wifi to Settings.ACTION_WIFI_SETTINGS,
-            R.string.tv_page_bluetooth to Settings.ACTION_BLUETOOTH_SETTINGS,
-            R.string.tv_page_display to Settings.ACTION_DISPLAY_SETTINGS,
-            R.string.tv_page_storage to Settings.ACTION_INTERNAL_STORAGE_SETTINGS,
-        ).map { (name, page) -> activity.getString(name) to { open(Intent(page)) } }
+            activity.getString(R.string.tv_page_main) to { if (!SettingsPages.openMain(activity)) toast(R.string.not_supported) },
+        ) + listOf(
+            Triple(R.string.tv_page_apps, Settings.ACTION_APPLICATION_SETTINGS, "Apps"),
+            Triple(R.string.tv_page_accessibility, Settings.ACTION_ACCESSIBILITY_SETTINGS, "Accessibility"),
+            Triple(R.string.tv_page_about, Settings.ACTION_DEVICE_INFO_SETTINGS, "About"),
+            Triple(R.string.tv_page_developer, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, "Development"),
+            Triple(R.string.tv_page_wifi, Settings.ACTION_WIFI_SETTINGS, "Network"),
+            Triple(R.string.tv_page_bluetooth, Settings.ACTION_BLUETOOTH_SETTINGS, "Accessories"),
+            Triple(R.string.tv_page_display, Settings.ACTION_DISPLAY_SETTINGS, "Display"),
+            Triple(R.string.tv_page_storage, Settings.ACTION_INTERNAL_STORAGE_SETTINGS, "Storage"),
+        ).map { (name, action, word) -> activity.getString(name) to { openPage(Intent(action), word) } } +
+            (activity.getString(R.string.tv_page_all) to ::showAllPages)
     )
+
+    private fun showAllPages() {
+        val pages = SettingsPages.all(activity).sortedBy { PageNames.title(it) }
+        if (pages.isEmpty()) return toast(R.string.not_supported)
+        choose(activity.getString(R.string.tv_page_all), pages.map { page ->
+            PageNames.title(page) to {
+                if (!SettingsPages.start(activity, Intent(Intent.ACTION_MAIN), page)) toast(R.string.not_supported)
+            }
+        })
+    }
+
+    /** Ends up in the main settings if the page can't be opened directly, and says what to look for there. */
+    private fun openPage(intent: Intent, word: String) {
+        if (SettingsPages.open(activity, intent, word)) return
+        if (!SettingsPages.openMain(activity)) return toast(R.string.not_supported)
+        Toast.makeText(activity, activity.getString(R.string.tv_page_look_for, PageNames.title(word)), Toast.LENGTH_LONG).show()
+    }
 
     private fun open(intent: Intent) {
         try {

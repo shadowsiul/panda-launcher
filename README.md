@@ -93,6 +93,7 @@ Keep a backup of the `panda-launcher-key` folder. Without the key, you can't upd
 | `StorageInfo.kt`, `StorageWidgetProvider.kt`, `StorageLook.kt` | The built-in storage widget |
 | `WallpaperActivity.kt` | Choosing a photo and setting it as the wallpaper |
 | `Framing.kt` | Which part of the photo to show. Pure logic, unit tested |
+| `tv/SettingsPages.kt` | Finds Android's settings pages on TVs |
 | `tv/HomeButton.kt` | Brings Panda back when a projector opens its own home screen |
 | `tv/TvMode.kt` | Decides whether to use the TV layout |
 | `tv/TvHome.kt` | The TV home screen, its menus and remote control |
