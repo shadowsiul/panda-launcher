@@ -2,7 +2,7 @@ package com.shadowsiul.pandalauncher.tv
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ActivityNotFoundException
+import android.app.role.RoleManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.Gravity
@@ -353,6 +354,7 @@ class TvHome(private val activity: Activity) {
             activity.getString(R.string.tv_hidden_apps, home.hidden.count { key -> all.any { it.key == key } }) to ::chooseHidden,
             activity.getString(R.string.tv_make_home) to ::makeHome,
             activity.getString(R.string.tv_other_homes) to ::showOtherHomes,
+            activity.getString(R.string.tv_settings_pages) to ::showSettingsPages,
             activity.getString(R.string.tv_update_check_now, Updater.installedName(activity)) to { updater.checkNow() },
             activity.getString(if (shared.autoUpdateCheck) R.string.tv_update_auto_on else R.string.tv_update_auto_off) to {
                 shared.autoUpdateCheck = !shared.autoUpdateCheck
@@ -400,24 +402,80 @@ class TvHome(private val activity: Activity) {
             }.show()
     }
 
-    /** Projectors often leave out the settings screen for this, but Android then asks when Home is pressed. */
+    /** Asks Android directly first. Projectors often leave out the settings screen for this. */
     private fun makeHome() {
-        try {
-            return activity.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-        } catch (e: ActivityNotFoundException) {
-            // Explained below.
+        if (isHome()) return showHomeWays()
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                val roles = activity.getSystemService(RoleManager::class.java)
+                if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                    activity.startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), REQUEST_HOME)
+                    return
+                }
+            } catch (e: RuntimeException) {
+                // Left out of this device. There are other ways.
+            }
         }
-        AlertDialog.Builder(activity, DIALOG).setTitle(R.string.tv_make_home).setMessage(R.string.tv_make_home_help)
-            .setPositiveButton(R.string.tv_continue_) { _, _ -> open(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)) }
+        showHomeWays()
+    }
+
+    /** Android's question was answered, or it never appeared because the device blocks it. */
+    fun answered(requestCode: Int) {
+        if (requestCode != REQUEST_HOME) return
+        if (isHome()) toast(R.string.tv_home_done) else showHomeWays()
+    }
+
+    private fun isHome() = activity.packageManager.resolveActivity(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0
+    )?.activityInfo?.packageName == activity.packageName
+
+    private fun showHomeWays() = choose(
+        activity.getString(if (isHome()) R.string.tv_home_already else R.string.tv_make_home), listOf(
+            activity.getString(
+                if (HomeButtonService.isAllowed(activity)) R.string.tv_home_button_on else R.string.tv_home_button_off
+            ) to ::takeHomeButton,
+            activity.getString(R.string.tv_home_setting) to { open(Intent(Settings.ACTION_HOME_SETTINGS)) },
+            activity.getString(R.string.tv_home_ask) to { open(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)) },
+        )
+    )
+
+    private fun takeHomeButton() {
+        val on = HomeButtonService.isAllowed(activity)
+        AlertDialog.Builder(activity, DIALOG).setTitle(R.string.tv_home_button)
+            .setMessage(if (on) R.string.tv_home_button_stop else R.string.tv_home_button_explain)
+            .setPositiveButton(R.string.open_accessibility) { _, _ -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            .setNeutralButton(R.string.app_info) { _, _ ->
+                open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)))
+            }
             .setNegativeButton(R.string.cancel, null).show()
     }
 
     /** The home screen that came with a projector can be the only way to its HDMI input or picture settings. */
     private fun showOtherHomes() {
-        val list = apps.otherHomes()
+        val list = TvApps.otherHomes(activity)
         if (list.isEmpty()) toast(R.string.tv_no_other_homes)
-        else choose(activity.getString(R.string.tv_other_homes), list.map { it.label to { launch(it) } })
+        else choose(activity.getString(R.string.tv_other_homes), list.map { app ->
+            app.label to {
+                HomeButtonService.gate.invite(app.packageName)
+                launch(app)
+            }
+        })
     }
+
+    /** Makers often hide Android's settings behind their own menu. The separate pages may still open. */
+    private fun showSettingsPages() = choose(
+        activity.getString(R.string.tv_settings_pages), listOf(
+            R.string.tv_page_apps to Settings.ACTION_APPLICATION_SETTINGS,
+            R.string.tv_page_default_apps to "android.settings.MANAGE_DEFAULT_APPS_SETTINGS", // Added in Android 7
+            R.string.tv_page_accessibility to Settings.ACTION_ACCESSIBILITY_SETTINGS,
+            R.string.tv_page_about to Settings.ACTION_DEVICE_INFO_SETTINGS,
+            R.string.tv_page_developer to Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,
+            R.string.tv_page_wifi to Settings.ACTION_WIFI_SETTINGS,
+            R.string.tv_page_bluetooth to Settings.ACTION_BLUETOOTH_SETTINGS,
+            R.string.tv_page_display to Settings.ACTION_DISPLAY_SETTINGS,
+            R.string.tv_page_storage to Settings.ACTION_INTERNAL_STORAGE_SETTINGS,
+        ).map { (name, page) -> activity.getString(name) to { open(Intent(page)) } }
+    )
 
     private fun open(intent: Intent) {
         try {
@@ -430,6 +488,7 @@ class TvHome(private val activity: Activity) {
     private fun toast(id: Int) = Toast.makeText(activity, id, Toast.LENGTH_LONG).show()
 
     private companion object {
+        const val REQUEST_HOME = 20
         const val DIALOG = android.R.style.Theme_DeviceDefault_Dialog_Alert
         const val INK = 0xFFF1F5EC.toInt()
         const val INK_SOFT = 0xFFB9C4B4.toInt()

@@ -136,21 +136,26 @@ class TvApps(private val context: Context) {
         false
     }
 
-    /** Other home screens on this device, such as the one it came with. */
-    fun otherHomes(): List<TvApp> =
-        packages.queryIntentActivities(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL
-        ).filter {
-            // Android's own placeholder does nothing useful.
-            it.activityInfo.packageName != context.packageName && !it.activityInfo.name.endsWith("FallbackHome")
-        }.map { TvApp("${it.activityInfo.packageName}/${it.activityInfo.name}", it.loadLabel(packages).toString(), true) }
-
     fun stop() {
         round.incrementAndGet()
         workers.shutdownNow()
     }
 
     private fun component(app: TvApp) = ComponentName(app.packageName, app.key.substringAfter('/'))
+
+    companion object {
+        /** Android's own placeholders and set-up screens. Nothing useful to open, and never to be skipped. */
+        private val NOT_HOMES = listOf("FallbackHome", "CryptKeeper", "setupwraith", "provision", "setupwizard")
+
+        /** Other home screens on this device, such as the one it came with. */
+        fun otherHomes(context: Context): List<TvApp> {
+            val packages = context.packageManager
+            return packages.queryIntentActivities(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL
+            ).map { TvApp("${it.activityInfo.packageName}/${it.activityInfo.name}", it.loadLabel(packages).toString(), true) }
+                .filter { app -> app.packageName != context.packageName && NOT_HOMES.none { app.key.contains(it, ignoreCase = true) } }
+        }
+    }
 }
 
 /** The look shared by finished tiles and ones still waiting for their picture. */

@@ -877,6 +877,7 @@ class LauncherActivity : ThemedActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        tv?.let { return it.answered(requestCode) }
         val id = pendingWidget
         if (id == NO_WIDGET) return
         // After a restart the views have no size yet, so wait for the first layout.

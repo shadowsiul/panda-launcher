@@ -62,4 +62,19 @@ class TvArrangementTest {
         assertEquals(false, tv()) // Tablet
         assertEquals(false, tv(phone = true))
     }
+
+    @Test fun takesTheHomeButtonOnlyWhenTheOldHomeScreenAppears() {
+        val homes = setOf("maker/.Home")
+        val gate = HomeGate()
+        assertTrue(gate.opened("maker", ".Home", homes))
+        assertEquals(false, gate.opened("maker", ".HdmiInput", homes))
+        assertEquals(false, gate.opened("netflix", ".Main", homes))
+        // Opened on purpose from Panda: stays, even with the volume bar on top, until something else is opened.
+        gate.invite("maker")
+        assertEquals(false, gate.opened("maker", ".Home", homes))
+        assertEquals(false, gate.opened("com.android.systemui", ".Volume", homes))
+        assertEquals(false, gate.opened("maker", ".Home", homes))
+        assertEquals(false, gate.opened("netflix", ".Main", homes))
+        assertTrue(gate.opened("maker", ".Home", homes))
+    }
 }
